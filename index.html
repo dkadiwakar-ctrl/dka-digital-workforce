@@ -299,6 +299,7 @@ $("reportRate").textContent=(tasks.length?Math.round(tasks.filter(t=>t.status===
 
 function taskRow(t){
 const employee=employees.find(e=>String(e.id)===String(t.employee_id));
+console.log("TASK DEBUG:",t.title,"Task ID:",t.employee_id,"Matched:",employee?.name,"Employees:",employees);  
 return `<div class="task"><div class="info"><b>${esc(t.title)}</b><small>${esc(employee?.name||"Unassigned")} · ${esc(t.priority)} · ${esc(t.status)}</small><small>Approval: ${esc(t.approval||"Not requested")}</small><p>${esc(t.description)}</p></div><div class="actions"><button class="secondary" onclick="editTask(${t.id})">Edit</button><button class="secondary" onclick="requestApproval(${t.id})">Request approval</button><button class="secondary" onclick="deleteTask(${t.id})">Delete</button></div></div>`;
 }
 
