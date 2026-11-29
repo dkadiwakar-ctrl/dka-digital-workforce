@@ -258,13 +258,14 @@ db.auth.onAuthStateChange((event,session)=>{
 if(event==="SIGNED_OUT"){
 showLogin();
 }
+
 if(event==="SIGNED_IN" && session?.user){
 if(session.user.id===CEO_USER_ID){
 showApp();
 setTimeout(()=>load(),0);
 }else{
-db.auth.signOut();
-showLogin("This account is not authorized as the CEO.");
+showEmployeeApp();
+setTimeout(()=>loadEmployee(),0);
 }
 }
 });
