@@ -212,30 +212,144 @@ $("logoutBtn").style.display="none";
 $("loginMessage").textContent=message;
 }
 function showApp(){
+
+let currentEmployee=null;
+
+function showEmployeeApp(){
+$("loginScreen").style.display="none";
+$("appShell").style.display="none";
+$("logoutBtn").style.display="inline-block";
+
+let panel=document.getElementById("employeeDashboard");
+
+if(!panel){
+panel=document.createElement("section");
+panel.id="employeeDashboard";
+panel.className="panel active";
+document.body.appendChild(panel);
+}
+
+panel.style.display="block";
+}
+
+async function loadEmployee(){
+try{
+const {data:{user}}=await db.auth.getUser();
+if(!user)throw Error("Please login again.");
+
+const {data:employee,error}=await db
+.from("employees")
+.select("id,name,role,status")
+.eq("auth_user_id",user.id)
+.single();
+
+if(error || !employee)throw Error("Employee record not found.");
+if(employee.status!=="Active")throw Error("Employee is inactive.");
+
+currentEmployee=employee;
+
+const {data:assignedTasks,error:taskError}=await db
+.from("tasks")
+.select("*")
+.eq("employee_id",employee.id)
+.order("id",{ascending:false});
+
+if(taskError)throw taskError;
+
+$("employeeDashboard").innerHTML=`
+<div class="card">
+<h2>Welcome, ${esc(employee.name)}</h2>
+<p>${esc(employee.role)} · Employee Dashboard</p>
+<h3>My Assigned Tasks</h3>
+${assignedTasks.length?assignedTasks.map(t=>`
+<div class="task">
+<b>${esc(t.title)}</b>
+<p>${esc(t.description||"")}</p>
+<p>Priority: ${esc(t.priority)}</p>
+<p>Status: ${esc(t.status)}</p>
+<select id="employeeStatus${t.id}">
+<option ${t.status==="Pending"?"selected":""}>Pending</option>
+<option ${t.status==="In Progress"?"selected":""}>In Progress</option>
+<option ${t.status==="Completed"?"selected":""}>Completed</option>
+</select>
+<button class="primary" onclick="updateMyTask(${t.id})">Update Status</button>
+</div>`).join(""):'<p>No tasks assigned yet.</p>'}
+</div>`;
+}catch(e){
+$("employeeDashboard").innerHTML=`<div class="card">${esc(e.message)}</div>`;
+}
+}
+
+async function updateMyTask(taskId){
+try{
+const status=$("employeeStatus"+taskId).value;
+
+const {error}=await db.rpc("employee_update_task_status",{
+p_task_id:taskId,
+p_status:status
+});
+
+if(error)throw error;
+
+await loadEmployee();
+alert("Task status updated successfully.");
+}catch(e){
+alert(e.message||"Update failed.");
+}
+}
+  
 $("loginScreen").style.display="none";
 $("appShell").style.display="block";
 $("logoutBtn").style.display="inline-block";
 $("loginMessage").textContent="";
 }
 
+
 async function login(event){
 event.preventDefault();
+
 const button=$("loginButton");
+const loginId=$("loginEmail").value.trim();
+const password=$("loginPassword").value;
+
 button.disabled=true;
 button.textContent="Signing in...";
 $("loginMessage").textContent="";
+
 try{
-const {data,error}=await db.auth.signInWithPassword({
-email:$("loginEmail").value.trim(),
-password:$("loginPassword").value
-});
-if(error)throw error;
-if(data.user.id!==CEO_USER_ID){
-await db.auth.signOut();
-throw Error("This account is not authorized as the CEO.");
+let email=loginId;
+
+if(/^EMP-\d+$/i.test(loginId)){
+const employeeId=loginId.replace(/^EMP-/i,"");
+email=`employee-${employeeId}@dka-workforce.invalid`;
 }
+
+const {data,error}=await db.auth.signInWithPassword({
+email:email,
+password:password
+});
+
+if(error)throw error;
+
+if(data.user.id===CEO_USER_ID){
 showApp();
 await load();
+}else{
+const {data:employee,error:employeeError}=await db
+.from("employees")
+.select("id,name,role,status")
+.eq("auth_user_id",data.user.id)
+.single();
+
+if(employeeError || !employee || employee.status!=="Active"){
+await db.auth.signOut();
+throw Error("Employee account not found or inactive.");
+}
+
+showEmployeeApp();
+await loadEmployee();
+}
+
 }catch(e){
 $("loginMessage").textContent=e.message||"Login failed.";
 }finally{
@@ -243,7 +357,6 @@ button.disabled=false;
 button.textContent="Login";
 }
 }
-$("loginForm").addEventListener("submit",login);
 
 $("logoutBtn").addEventListener("click",async()=>{
 try{
@@ -256,6 +369,7 @@ showLogin("You have been logged out.");
 
 db.auth.onAuthStateChange((event,session)=>{
 if(event==="SIGNED_OUT"){
+currentEmployee=null;
 showLogin();
 }
 
@@ -272,13 +386,20 @@ setTimeout(()=>loadEmployee(),0);
 
 async function startApp(){
 const {data,error}=await db.auth.getSession();
-if(error){showLogin(error.message);return}
-if(data.session?.user?.id===CEO_USER_ID){
+
+if(error){
+showLogin(error.message);
+return;
+}
+
+if(data.session?.user){
+if(data.session.user.id===CEO_USER_ID){
 showApp();
 await load();
-}else if(data.session){
-await db.auth.signOut();
-showLogin("This account is not authorized as the CEO.");
+}else{
+showEmployeeApp();
+await loadEmployee();
+}
 }else{
 showLogin();
 }
