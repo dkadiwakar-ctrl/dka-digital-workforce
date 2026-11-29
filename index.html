@@ -1,4 +1,5 @@
 
+```html
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,6 +8,7 @@
 <meta name="theme-color" content="#101d36">
 <title>DKA Digital Workforce</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root{--navy:#101d36;--navy2:#172947;--blue:#3569d4;--bg:#f3f6fb;--ink:#18243a;--muted:#68758b;--line:#e3e9f2;--green:#16865b}
 *{box-sizing:border-box}
@@ -50,9 +52,11 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #appShell{display:none}
 #loginMessage{color:#b42318;font-size:13px;min-height:20px}
+#employeeDashboard{max-width:1050px;margin:20px auto;padding:13px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}.agents{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -68,14 +72,14 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 
 <section id="loginScreen" class="login-wrap">
 <div class="login-card">
-<h2>CEO Login</h2>
+<h2>DKA Login</h2>
 <p class="muted">Sign in to access DKA Digital Workforce.</p>
 <form id="loginForm">
-<label>Email address</label>
-<input id="loginEmail" type="email" value="dkadiwakar@gmail.com" autocomplete="username" required>
+<label>Email address or Employee ID</label>
+<input id="loginEmail" type="text" value="dkadiwakar@gmail.com" autocomplete="username" required>
 <label>Password</label>
 <input id="loginPassword" type="password" autocomplete="current-password" required>
-<button id="loginButton" class="primary" style="width:100%;margin-top:12px">Login</button>
+<button id="loginButton" type="submit" class="primary" style="width:100%;margin-top:12px">Login</button>
 </form>
 <div id="loginMessage"></div>
 </div>
@@ -91,18 +95,20 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 </nav>
 
 <main>
+
 <section id="overview" class="panel active">
-<h2>CEO Dashboard</h2><small>Your company at a glance</small>
+<h2>CEO Dashboard</h2>
+<small>Your company at a glance</small>
 <div class="grid">
 <div class="card"><div class="statlabel">Digital employees</div><div class="stat" id="statEmployees">0</div></div>
 <div class="card"><div class="statlabel">Total tasks</div><div class="stat" id="statTasks">0</div></div>
 <div class="card"><div class="statlabel">Pending approvals</div><div class="stat" id="statApprovals">0</div></div>
 <div class="card"><div class="statlabel">Completed tasks</div><div class="stat" id="statDone">0</div></div>
 </div>
-<h3>Management team</h3><div class="agents" id="overviewAgents"></div>
+<h3>Management team</h3>
+<div class="agents" id="overviewAgents"></div>
 <div class="notice" id="connection">Connecting to database...</div>
 </section>
-
 
 <section id="agents" class="panel">
 <h2>Digital Employees</h2>
@@ -110,39 +116,29 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 <div class="card">
 <form id="employeeForm">
 <input type="hidden" id="employeeId">
-
 <label>Employee name</label>
 <input id="employeeName" required>
-
 <label>Role</label>
 <input id="employeeRole" required>
-
 <label>Status</label>
 <select id="employeeStatus">
 <option>Active</option>
 <option>Inactive</option>
 </select>
-
-<button class="primary">Save Employee</button>
+<button class="primary" type="submit">Save Employee</button>
 <button type="button" class="secondary" onclick="resetEmployee()">Clear</button>
 </form>
 </div>
 
 <div class="card">
 <h3>Create Employee Login</h3>
-
 <label>Select Employee</label>
 <select id="employeeLoginAgent" required>
 <option value="">Select employee</option>
 </select>
-
 <label>Set Password (minimum 8 characters)</label>
 <input id="employeeLoginPassword" type="password" minlength="8" required>
-
-<button type="button" class="primary" onclick="createEmployeeLogin()">
-Create Employee Login
-</button>
-
+<button type="button" class="primary" onclick="createEmployeeLogin()">Create Employee Login</button>
 <div id="employeeLoginMessage" class="notice"></div>
 </div>
 
@@ -156,16 +152,28 @@ Create Employee Login
 <div class="card">
 <form id="taskForm">
 <input type="hidden" id="taskId">
-<label>Task title</label><input id="taskTitle" required maxlength="100">
-<label>Assign employee</label><select id="taskAgent" required></select>
-<label>Instructions</label><textarea id="taskDesc" rows="3"></textarea>
-<label>Priority</label><select id="taskPriority"><option>Normal</option><option>High</option><option>Urgent</option></select>
-<label>Status</label><select id="taskStatus"><option>Pending</option><option>In Progress</option><option>Completed</option></select>
-<button class="primary">Save Task</button>
+<label>Task title</label>
+<input id="taskTitle" required maxlength="100">
+<label>Assign employee</label>
+<select id="taskAgent" required></select>
+<label>Instructions</label>
+<textarea id="taskDesc" rows="3"></textarea>
+<label>Priority</label>
+<select id="taskPriority">
+<option>Normal</option><option>High</option><option>Urgent</option>
+</select>
+<label>Status</label>
+<select id="taskStatus">
+<option>Pending</option><option>In Progress</option><option>Completed</option>
+</select>
+<button class="primary" type="submit">Save Task</button>
 <button type="button" class="secondary" onclick="resetTask()">Clear</button>
 </form>
 </div>
-<div class="card"><h3>All tasks</h3><div id="taskList"></div></div>
+<div class="card">
+<h3>All tasks</h3>
+<div id="taskList"></div>
+</div>
 </section>
 
 <section id="approvals" class="panel">
@@ -184,11 +192,13 @@ Create Employee Login
 <div class="card">
 <h3>Data backup</h3>
 <button class="secondary" onclick="backup()">Download JSON Backup</button>
-<label>Restore backup</label><input type="file" id="restoreFile" accept=".json">
+<label>Restore backup</label>
+<input type="file" id="restoreFile" accept=".json">
 <button class="secondary" onclick="restoreBackup()">Restore JSON Backup</button>
 <p class="muted">Backup contains Employees and Tasks.</p>
 </div>
 </section>
+
 <footer>DKA Digital Workforce · Cloud Database Edition</footer>
 </main>
 </div>
@@ -197,9 +207,13 @@ Create Employee Login
 const SUPABASE_URL="https://bjcoqqqmbjgwzccipsjg.supabase.co";
 const SUPABASE_KEY="sb_publishable_8jmg9atd4sdqMmp3BIchLQ_bMUQWocx";
 const CEO_USER_ID="0ab0bd2f-adfc-40b8-9670-66d1852d6334";
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let employees=[],tasks=[];
+let employees=[];
+let tasks=[];
+let currentEmployee=null;
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function msg(e){alert(e?.message||String(e))}
@@ -210,22 +224,29 @@ $("loginScreen").style.display="block";
 $("appShell").style.display="none";
 $("logoutBtn").style.display="none";
 $("loginMessage").textContent=message;
+const panel=$("employeeDashboard");
+if(panel)panel.style.display="none";
 }
-function showApp(){
 
-let currentEmployee=null;
+function showApp(){
+$("loginScreen").style.display="none";
+$("appShell").style.display="block";
+$("logoutBtn").style.display="inline-block";
+$("loginMessage").textContent="";
+const panel=$("employeeDashboard");
+if(panel)panel.style.display="none";
+}
 
 function showEmployeeApp(){
 $("loginScreen").style.display="none";
 $("appShell").style.display="none";
 $("logoutBtn").style.display="inline-block";
 
-let panel=document.getElementById("employeeDashboard");
+let panel=$("employeeDashboard");
 
 if(!panel){
 panel=document.createElement("section");
 panel.id="employeeDashboard";
-panel.className="panel active";
 document.body.appendChild(panel);
 }
 
@@ -263,16 +284,20 @@ $("employeeDashboard").innerHTML=`
 <h3>My Assigned Tasks</h3>
 ${assignedTasks.length?assignedTasks.map(t=>`
 <div class="task">
+<div class="info">
 <b>${esc(t.title)}</b>
 <p>${esc(t.description||"")}</p>
 <p>Priority: ${esc(t.priority)}</p>
 <p>Status: ${esc(t.status)}</p>
+</div>
+<div class="actions">
 <select id="employeeStatus${t.id}">
 <option ${t.status==="Pending"?"selected":""}>Pending</option>
 <option ${t.status==="In Progress"?"selected":""}>In Progress</option>
 <option ${t.status==="Completed"?"selected":""}>Completed</option>
 </select>
 <button class="primary" onclick="updateMyTask(${t.id})">Update Status</button>
+</div>
 </div>`).join(""):'<p>No tasks assigned yet.</p>'}
 </div>`;
 }catch(e){
@@ -283,27 +308,17 @@ $("employeeDashboard").innerHTML=`<div class="card">${esc(e.message)}</div>`;
 async function updateMyTask(taskId){
 try{
 const status=$("employeeStatus"+taskId).value;
-
 const {error}=await db.rpc("employee_update_task_status",{
 p_task_id:taskId,
 p_status:status
 });
-
 if(error)throw error;
-
 await loadEmployee();
 alert("Task status updated successfully.");
 }catch(e){
 alert(e.message||"Update failed.");
 }
 }
-  
-$("loginScreen").style.display="none";
-$("appShell").style.display="block";
-$("logoutBtn").style.display="inline-block";
-$("loginMessage").textContent="";
-}
-
 
 async function login(event){
 event.preventDefault();
@@ -357,12 +372,16 @@ button.disabled=false;
 button.textContent="Login";
 }
 }
+
 $("loginForm").addEventListener("submit",login);
+
 $("logoutBtn").addEventListener("click",async()=>{
 try{
 const {error}=await db.auth.signOut();
 if(error)throw error;
-employees=[];tasks=[];
+employees=[];
+tasks=[];
+currentEmployee=null;
 showLogin("You have been logged out.");
 }catch(e){msg(e)}
 });
@@ -371,16 +390,6 @@ db.auth.onAuthStateChange((event,session)=>{
 if(event==="SIGNED_OUT"){
 currentEmployee=null;
 showLogin();
-}
-
-if(event==="SIGNED_IN" && session?.user){
-if(session.user.id===CEO_USER_ID){
-showApp();
-setTimeout(()=>load(),0);
-}else{
-showEmployeeApp();
-setTimeout(()=>loadEmployee(),0);
-}
 }
 });
 
@@ -407,7 +416,7 @@ showLogin();
 
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));
-document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===b.dataset.tab));
+document.querySelectorAll("#appShell .panel").forEach(p=>p.classList.toggle("active",p.id===b.dataset.tab));
 render();
 });
 
@@ -418,8 +427,10 @@ if(sessionData.session?.user?.id!==CEO_USER_ID){
 showLogin("Please sign in with the CEO account.");
 return;
 }
+
 employees=await check(await db.from("employees").select("*").order("id"));
 tasks=await check(await db.from("tasks").select("*").order("id",{ascending:false}));
+
 $("connection").textContent="Cloud Database Connected Successfully";
 $("connection").className="notice green";
 render();
@@ -441,10 +452,13 @@ $("overviewAgents").innerHTML=cards||'<div class="empty">No employees</div>';
 $("employeeList").innerHTML=employees.map(e=>`<div class="task"><div class="info"><b>${esc(e.name)}</b><small>${esc(e.role)} · ${esc(e.status)}</small></div><div class="actions"><button class="secondary" onclick="editEmployee(${e.id})">Edit</button><button class="secondary" onclick="deleteEmployee(${e.id})">Delete</button></div></div>`).join("")||'<div class="empty">No employees found</div>';
 
 $("taskAgent").innerHTML=employees.filter(e=>e.status==="Active").map(e=>`<option value="${e.id}">${esc(e.name)} (${esc(e.role)})</option>`).join("");
-$("employeeLoginAgent").innerHTML='<option value="">Select employee</option>'+employees.filter(e=>e.status==="Active").map(e=>`<option value="${e.id}">${esc(e.name)} (${esc(e.role)})</option>`).join("");  
+
+$("employeeLoginAgent").innerHTML='<option value="">Select employee</option>'+employees.filter(e=>e.status==="Active").map(e=>`<option value="${e.id}">${esc(e.name)} (${esc(e.role)})</option>`).join("");
+
 $("taskList").innerHTML=tasks.map(taskRow).join("")||'<div class="empty">No tasks yet</div>';
 
 const pending=tasks.filter(t=>t.approval==="Pending");
+
 $("approvalList").innerHTML=pending.map(t=>`<div class="task"><div class="info"><b>${esc(t.title)}</b><small>${esc(employees.find(e=>String(e.id)===String(t.employee_id))?.name||"Employee")}</small><div class="result">${esc(t.description)}</div></div><div class="actions"><button class="primary" onclick="decision(${t.id},'Approved')">Approve</button><button class="secondary" onclick="decision(${t.id},'Rejected')">Reject</button></div></div>`).join("")||'<div class="empty">No pending approvals</div>';
 
 $("reportOpen").textContent=tasks.filter(t=>t.status!=="Completed").length;
@@ -455,7 +469,6 @@ $("reportRate").textContent=(tasks.length?Math.round(tasks.filter(t=>t.status===
 
 function taskRow(t){
 const employee=employees.find(e=>String(e.id)===String(t.employee_id));
-console.log("TASK DEBUG:",t.title,"Task ID:",t.employee_id,"Matched:",employee?.name,"Employees:",employees);  
 return `<div class="task"><div class="info"><b>${esc(t.title)}</b><small>${esc(employee?.name||"Unassigned")} · ${esc(t.priority)} · ${esc(t.status)}</small><small>Approval: ${esc(t.approval||"Not requested")}</small><p>${esc(t.description)}</p></div><div class="actions"><button class="secondary" onclick="editTask(${t.id})">Edit</button><button class="secondary" onclick="requestApproval(${t.id})">Request approval</button><button class="secondary" onclick="deleteTask(${t.id})">Delete</button></div></div>`;
 }
 
@@ -485,7 +498,7 @@ const response=await fetch(
 method:"POST",
 headers:{
 "Content-Type":"application/json",
-"apikey":"sb_publishable_8jmg9atd4sdqMmp3BIchLQ_bMUQWocx",
+"apikey":SUPABASE_KEY,
 "Authorization":"Bearer "+session.access_token
 },
 body:JSON.stringify({
@@ -509,6 +522,7 @@ function resetEmployee(){
 $("employeeForm").reset();
 $("employeeId").value="";
 }
+
 function editEmployee(id){
 let e=employees.find(x=>String(x.id)===String(id));
 if(!e)return;
@@ -518,6 +532,7 @@ $("employeeRole").value=e.role;
 $("employeeStatus").value=e.status;
 document.querySelector('[data-tab="agents"]').click();
 }
+
 async function deleteEmployee(id){
 if(!confirm("Delete this employee?"))return;
 try{
@@ -525,6 +540,7 @@ await check(await db.from("employees").delete().eq("id",id));
 await load();
 }catch(e){msg(e)}
 }
+
 $("employeeForm").onsubmit=async e=>{
 e.preventDefault();
 const id=$("employeeId").value;
@@ -545,6 +561,7 @@ function resetTask(){
 $("taskForm").reset();
 $("taskId").value="";
 }
+
 function editTask(id){
 let t=tasks.find(x=>String(x.id)===String(id));
 if(!t)return;
@@ -556,6 +573,7 @@ $("taskStatus").value=t.status;
 $("taskAgent").value=String(t.employee_id||"");
 document.querySelector('[data-tab="tasks"]').click();
 }
+
 $("taskForm").onsubmit=async e=>{
 e.preventDefault();
 const id=$("taskId").value;
@@ -582,12 +600,14 @@ await check(await db.from("tasks").delete().eq("id",id));
 await load();
 }catch(e){msg(e)}
 }
+
 async function requestApproval(id){
 try{
 await check(await db.from("tasks").update({approval:"Pending"}).eq("id",id));
 await load();
 }catch(e){msg(e)}
 }
+
 async function decision(id,value){
 try{
 await check(await db.from("tasks").update({approval:value}).eq("id",id));
@@ -603,17 +623,20 @@ a.download="dka-workforce-backup.json";
 a.click();
 URL.revokeObjectURL(a.href);
 }
+
 async function restoreBackup(){
 let f=$("restoreFile").files[0];
 if(!f)return alert("Select a backup file first.");
 try{
 let d=JSON.parse(await f.text());
 if(!Array.isArray(d.employees)||!Array.isArray(d.tasks))throw Error("Invalid backup file");
+
 for(let e of d.employees){
 await check(await db.from("employees").upsert({
 id:e.id,name:e.name,role:e.role,status:e.status
 }));
 }
+
 for(let t of d.tasks){
 await check(await db.from("tasks").upsert({
 id:t.id,title:t.title,description:t.description,
@@ -621,6 +644,7 @@ employee_id:t.employee_id,status:t.status,
 priority:t.priority,approval:t.approval
 }));
 }
+
 await load();
 alert("Backup restored");
 }catch(e){msg(e)}
