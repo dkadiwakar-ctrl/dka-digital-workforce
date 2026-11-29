@@ -337,6 +337,52 @@ console.log("TASK DEBUG:",t.title,"Task ID:",t.employee_id,"Matched:",employee?.
 return `<div class="task"><div class="info"><b>${esc(t.title)}</b><small>${esc(employee?.name||"Unassigned")} · ${esc(t.priority)} · ${esc(t.status)}</small><small>Approval: ${esc(t.approval||"Not requested")}</small><p>${esc(t.description)}</p></div><div class="actions"><button class="secondary" onclick="editTask(${t.id})">Edit</button><button class="secondary" onclick="requestApproval(${t.id})">Request approval</button><button class="secondary" onclick="deleteTask(${t.id})">Delete</button></div></div>`;
 }
 
+async function createEmployeeLogin(){
+const employeeId=$("employeeLoginAgent").value;
+const password=$("employeeLoginPassword").value;
+const message=$("employeeLoginMessage");
+
+message.textContent="";
+
+if(!employeeId){
+message.textContent="Please select an employee.";
+return;
+}
+if(password.length<8){
+message.textContent="Password must be at least 8 characters.";
+return;
+}
+
+try{
+const {data:{session}}=await db.auth.getSession();
+if(!session)throw Error("CEO login required.");
+
+const response=await fetch(
+"https://bjcoqqqmbjgwzccipsjg.supabase.co/functions/v1/rapid-api",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"apikey":"sb_publishable_8jmg9atd4sdqMmp3BIchLQ_bMUQWocx",
+"Authorization":"Bearer "+session.access_token
+},
+body:JSON.stringify({
+employee_id:Number(employeeId),
+password:password
+})
+}
+);
+
+const result=await response.json();
+if(!response.ok)throw Error(result.error||"Login creation failed.");
+
+message.textContent="Success! Login ID: "+result.login_id;
+$("employeeLoginPassword").value="";
+}catch(error){
+message.textContent=error.message||"Login creation failed.";
+}
+}
+
 function resetEmployee(){
 $("employeeForm").reset();
 $("employeeId").value="";
