@@ -357,7 +357,7 @@ button.disabled=false;
 button.textContent="Login";
 }
 }
-
+$("loginForm").addEventListener("submit",login);
 $("logoutBtn").addEventListener("click",async()=>{
 try{
 const {error}=await db.auth.signOut();
