@@ -1,4 +1,5 @@
 
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -9,38 +10,79 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--navy:#101d36;--navy2:#172947;--blue:#3569d4;--bg:#f3f6fb;--ink:#18243a;--muted:#68758b;--line:#e3e9f2;--green:#16865b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui}
 header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:white;padding:20px}
-.brand{font-size:12px;letter-spacing:2px;color:#a9c2f7;font-weight:800}h1{font-size:24px;margin:5px 0}.founder{font-size:12px;color:#c4d0e3}
+.brand{font-size:12px;letter-spacing:2px;color:#a9c2f7;font-weight:800}
+h1{font-size:24px;margin:5px 0}
+.founder{font-size:12px;color:#c4d0e3}
+.login-wrap{max-width:420px;margin:45px auto;padding:15px}
+.login-card{background:white;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 8px 30px #101d3610}
+.login-card h2{margin-top:0}
 nav{display:flex;gap:7px;overflow:auto;padding:12px;background:white;position:sticky;top:0}
 nav button,button{border:0;border-radius:9px;padding:10px 13px;font-weight:700;cursor:pointer}
-nav button{background:#eef2f8;color:#27364f;white-space:nowrap}nav button.active{background:var(--navy);color:white}
-main{max-width:1050px;margin:auto;padding:18px 13px}.panel{display:none}.panel.active{display:block}
-h2{font-size:21px;margin:0 0 5px}.muted,small{color:var(--muted)}
+nav button{background:#eef2f8;color:#27364f;white-space:nowrap}
+nav button.active{background:var(--navy);color:white}
+main{max-width:1050px;margin:auto;padding:18px 13px}
+.panel{display:none}
+.panel.active{display:block}
+h2{font-size:21px;margin:0 0 5px}
+.muted,small{color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:15px 0}
 .card{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:12px}
-.stat{font-size:27px;font-weight:800}.statlabel{font-size:12px;color:var(--muted)}
+.stat{font-size:27px;font-weight:800}
+.statlabel{font-size:12px;color:var(--muted)}
 .agents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.agent{display:flex;gap:9px;align-items:center}.ico{background:#edf3ff;padding:10px;border-radius:10px}
+.agent{display:flex;gap:9px;align-items:center}
+.ico{background:#edf3ff;padding:10px;border-radius:10px}
 label{display:block;font-size:12px;font-weight:750;color:#53627a;margin-top:9px}
 input,select,textarea{width:100%;padding:11px;border:1px solid #d7dfeb;border-radius:9px;margin:5px 0;font:inherit}
-.primary{background:var(--blue);color:white}.secondary{background:#eef2f8;color:#27364f;border:1px solid var(--line)}
+.primary{background:var(--blue);color:white}
+.secondary{background:#eef2f8;color:#27364f;border:1px solid var(--line)}
 .task{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
-.task .info{flex:1;min-width:180px}.actions{display:flex;gap:6px;flex-wrap:wrap}
+.task .info{flex:1;min-width:180px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
 .pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf1f7;font-size:11px;font-weight:700}
-.green{background:#e7f6ef;color:#16865b}.notice{background:#fff8e8;padding:12px;border-radius:10px;font-size:12px;margin:12px 0}
+.green{background:#e7f6ef;color:#16865b}
+.notice{background:#fff8e8;padding:12px;border-radius:10px;font-size:12px;margin:12px 0}
 .result{white-space:pre-wrap;background:#f7f9fd;padding:10px;border-radius:8px;max-height:250px;overflow:auto}
 .empty{text-align:center;color:var(--muted);padding:18px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#appShell{display:none}
+#loginMessage{color:#b42318;font-size:13px;min-height:20px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}.agents{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
+
 <header>
- <div class="brand">DKA</div>
- <h1>Digital Workforce</h1>
- <div class="founder">Divakarkavishanjali · Founder / CEO</div>
+ <div class="topbar">
+  <div>
+   <div class="brand">DKA</div>
+   <h1>Digital Workforce</h1>
+   <div class="founder">Divakarkavishanjali · Founder / CEO</div>
+  </div>
+  <button id="logoutBtn" class="secondary" style="display:none">Logout</button>
+ </div>
 </header>
+
+<section id="loginScreen" class="login-wrap">
+ <div class="login-card">
+  <h2>CEO Login</h2>
+  <p class="muted">Sign in to access DKA Digital Workforce.</p>
+  <form id="loginForm">
+   <label>Email address</label>
+   <input id="loginEmail" type="email" value="dkadiwakar@gmail.com" autocomplete="username" required>
+   <label>Password</label>
+   <input id="loginPassword" type="password" autocomplete="current-password" required>
+   <button id="loginButton" class="primary" style="width:100%;margin-top:12px">Login</button>
+  </form>
+  <div id="loginMessage"></div>
+ </div>
+</section>
+
+<div id="appShell">
 <nav>
  <button class="active" data-tab="overview">Overview</button>
  <button data-tab="agents">Employees</button>
@@ -48,6 +90,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
  <button data-tab="approvals">Approvals</button>
  <button data-tab="reports">Reports</button>
 </nav>
+
 <main>
 <section id="overview" class="panel active">
  <h2>CEO Dashboard</h2><small>Your company at a glance</small>
@@ -58,8 +101,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
   <div class="card"><div class="statlabel">Completed tasks</div><div class="stat" id="statDone">0</div></div>
  </div>
  <h3>Management team</h3><div class="agents" id="overviewAgents"></div>
- <div class="notice" id="connection">Database connection not configured.</div>
+ <div class="notice" id="connection">Connecting to database...</div>
 </section>
+
 <section id="agents" class="panel">
  <h2>Digital Employees</h2>
  <div class="card">
@@ -74,6 +118,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
  </div>
  <div class="card"><div id="employeeList"></div></div>
 </section>
+
 <section id="tasks" class="panel">
  <h2>Task Manager</h2>
  <div class="card">
@@ -90,10 +135,12 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
  </div>
  <div class="card"><h3>All tasks</h3><div id="taskList"></div></div>
 </section>
+
 <section id="approvals" class="panel">
  <h2>CEO Approvals</h2>
  <div class="card"><div id="approvalList"></div></div>
 </section>
+
 <section id="reports" class="panel">
  <h2>Activity Reports</h2>
  <div class="grid">
@@ -112,10 +159,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 </section>
 <footer>DKA Digital Workforce · Cloud Database Edition</footer>
 </main>
+</div>
+
 <script>
 // Supabase project settings
 const SUPABASE_URL="https://bjcoqqqmbjgwzccipsjg.supabase.co";
 const SUPABASE_KEY="sb_publishable_8jmg9atd4sdqMmp3BIchLQ_bMUQWocx";
+const CEO_USER_ID="0ab0bd2f-adfc-40b8-9670-66d1852d6334";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let employees=[],tasks=[];
@@ -123,6 +173,84 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function msg(e){alert(e?.message||String(e))}
 async function check(r){if(r.error)throw r.error;return r.data}
+
+function showLogin(message=""){
+ $("loginScreen").style.display="block";
+ $("appShell").style.display="none";
+ $("logoutBtn").style.display="none";
+ $("loginMessage").textContent=message;
+}
+function showApp(){
+ $("loginScreen").style.display="none";
+ $("appShell").style.display="block";
+ $("logoutBtn").style.display="inline-block";
+ $("loginMessage").textContent="";
+}
+
+async function login(event){
+ event.preventDefault();
+ const button=$("loginButton");
+ button.disabled=true;
+ button.textContent="Signing in...";
+ $("loginMessage").textContent="";
+ try{
+  const {data,error}=await db.auth.signInWithPassword({
+   email:$("loginEmail").value.trim(),
+   password:$("loginPassword").value
+  });
+  if(error)throw error;
+  if(data.user.id!==CEO_USER_ID){
+   await db.auth.signOut();
+   throw Error("This account is not authorized as the CEO.");
+  }
+  showApp();
+  await load();
+ }catch(e){
+  $("loginMessage").textContent=e.message||"Login failed.";
+ }finally{
+  button.disabled=false;
+  button.textContent="Login";
+ }
+}
+$("loginForm").addEventListener("submit",login);
+
+$("logoutBtn").addEventListener("click",async()=>{
+ try{
+  const {error}=await db.auth.signOut();
+  if(error)throw error;
+  employees=[];tasks=[];
+  showLogin("You have been logged out.");
+ }catch(e){msg(e)}
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){
+  showLogin();
+ }
+ if(event==="SIGNED_IN" && session?.user){
+  if(session.user.id===CEO_USER_ID){
+   showApp();
+   setTimeout(()=>load(),0);
+  }else{
+   db.auth.signOut();
+   showLogin("This account is not authorized as the CEO.");
+  }
+ }
+});
+
+async function startApp(){
+ const {data,error}=await db.auth.getSession();
+ if(error){showLogin(error.message);return}
+ if(data.session?.user?.id===CEO_USER_ID){
+  showApp();
+  await load();
+ }else if(data.session){
+  await db.auth.signOut();
+  showLogin("This account is not authorized as the CEO.");
+ }else{
+  showLogin();
+ }
+}
 
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));
@@ -132,68 +260,173 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 
 async function load(){
  try{
-  if(SUPABASE_KEY.includes("PASTE_YOUR"))throw Error("Supabase Publishable Key is not added yet.");
+  const {data:sessionData}=await db.auth.getSession();
+  if(sessionData.session?.user?.id!==CEO_USER_ID){
+   showLogin("Please sign in with the CEO account.");
+   return;
+  }
   employees=await check(await db.from("employees").select("*").order("id"));
   tasks=await check(await db.from("tasks").select("*").order("id",{ascending:false}));
   $("connection").textContent="Cloud Database Connected Successfully";
   $("connection").className="notice green";
   render();
- }catch(e){$("connection").textContent="Database: "+e.message;console.error(e)}
+ }catch(e){
+  $("connection").textContent="Database: "+e.message;
+  console.error(e);
+ }
 }
+
 function render(){
  $("statEmployees").textContent=employees.length;
  $("statTasks").textContent=tasks.length;
  $("statApprovals").textContent=tasks.filter(t=>t.approval==="Pending").length;
  $("statDone").textContent=tasks.filter(t=>t.status==="Completed").length;
+
  const cards=employees.map(e=>`<div class="card agent"><div class="ico">👤</div><div><strong>${esc(e.name)}</strong><br><small>${esc(e.role)} · ${esc(e.status)}</small></div></div>`).join("");
  $("overviewAgents").innerHTML=cards||'<div class="empty">No employees</div>';
+
  $("employeeList").innerHTML=employees.map(e=>`<div class="task"><div class="info"><b>${esc(e.name)}</b><small>${esc(e.role)} · ${esc(e.status)}</small></div><div class="actions"><button class="secondary" onclick="editEmployee(${e.id})">Edit</button><button class="secondary" onclick="deleteEmployee(${e.id})">Delete</button></div></div>`).join("")||'<div class="empty">No employees found</div>';
+
  $("taskAgent").innerHTML=employees.filter(e=>e.status==="Active").map(e=>`<option value="${e.id}">${esc(e.name)} (${esc(e.role)})</option>`).join("");
  $("taskList").innerHTML=tasks.map(taskRow).join("")||'<div class="empty">No tasks yet</div>';
+
  const pending=tasks.filter(t=>t.approval==="Pending");
- $("approvalList").innerHTML=pending.map(t=>`<div class="task"><div class="info"><b>${esc(t.title)}</b><small>${esc(t.employee_name||"Employee")}</small><div class="result">${esc(t.description)}</div></div><div class="actions"><button class="primary" onclick="decision(${t.id},'Approved')">Approve</button><button class="secondary" onclick="decision(${t.id},'Rejected')">Reject</button></div></div>`).join("")||'<div class="empty">No pending approvals</div>';
+ $("approvalList").innerHTML=pending.map(t=>`<div class="task"><div class="info"><b>${esc(t.title)}</b><small>${esc(employees.find(e=>e.id===t.employee_id)?.name||"Employee")}</small><div class="result">${esc(t.description)}</div></div><div class="actions"><button class="primary" onclick="decision(${t.id},'Approved')">Approve</button><button class="secondary" onclick="decision(${t.id},'Rejected')">Reject</button></div></div>`).join("")||'<div class="empty">No pending approvals</div>';
+
  $("reportOpen").textContent=tasks.filter(t=>t.status!=="Completed").length;
  $("reportApproved").textContent=tasks.filter(t=>t.approval==="Approved").length;
  $("reportRejected").textContent=tasks.filter(t=>t.approval==="Rejected").length;
  $("reportRate").textContent=(tasks.length?Math.round(tasks.filter(t=>t.status==="Completed").length/tasks.length*100):0)+"%";
 }
+
 function taskRow(t){
  const employee=employees.find(e=>e.id===t.employee_id);
  return `<div class="task"><div class="info"><b>${esc(t.title)}</b><small>${esc(employee?.name||"Unassigned")} · ${esc(t.priority)} · ${esc(t.status)}</small><small>Approval: ${esc(t.approval||"Not requested")}</small><p>${esc(t.description)}</p></div><div class="actions"><button class="secondary" onclick="editTask(${t.id})">Edit</button><button class="secondary" onclick="requestApproval(${t.id})">Request approval</button><button class="secondary" onclick="deleteTask(${t.id})">Delete</button></div></div>`;
 }
-function resetEmployee(){$("employeeForm").reset();$("employeeId").value=""}
-function editEmployee(id){let e=employees.find(x=>x.id===id);if(!e)return;$("employeeId").value=e.id;$("employeeName").value=e.name;$("employeeRole").value=e.role;$("employeeStatus").value=e.status;document.querySelector('[data-tab="agents"]').click()}
-async function deleteEmployee(id){if(!confirm("Delete this employee?"))return;try{await check(await db.from("employees").delete().eq("id",id));await load()}catch(e){msg(e)}}
+
+function resetEmployee(){
+ $("employeeForm").reset();
+ $("employeeId").value="";
+}
+function editEmployee(id){
+ let e=employees.find(x=>x.id===id);
+ if(!e)return;
+ $("employeeId").value=e.id;
+ $("employeeName").value=e.name;
+ $("employeeRole").value=e.role;
+ $("employeeStatus").value=e.status;
+ document.querySelector('[data-tab="agents"]').click();
+}
+async function deleteEmployee(id){
+ if(!confirm("Delete this employee?"))return;
+ try{
+  await check(await db.from("employees").delete().eq("id",id));
+  await load();
+ }catch(e){msg(e)}
+}
 $("employeeForm").onsubmit=async e=>{
  e.preventDefault();
  const id=$("employeeId").value;
- const data={name:$("employeeName").value.trim(),role:$("employeeRole").value.trim(),status:$("employeeStatus").value};
- try{if(id)await check(await db.from("employees").update(data).eq("id",id));else await check(await db.from("employees").insert(data));resetEmployee();await load()}catch(e){msg(e)}
+ const data={
+  name:$("employeeName").value.trim(),
+  role:$("employeeRole").value.trim(),
+  status:$("employeeStatus").value
+ };
+ try{
+  if(id)await check(await db.from("employees").update(data).eq("id",id));
+  else await check(await db.from("employees").insert(data));
+  resetEmployee();
+  await load();
+ }catch(e){msg(e)}
 };
-function resetTask(){$("taskForm").reset();$("taskId").value=""}
-function editTask(id){let t=tasks.find(x=>x.id===id);if(!t)return;$("taskId").value=t.id;$("taskTitle").value=t.title;$("taskDesc").value=t.description||"";$("taskPriority").value=t.priority||"Normal";$("taskStatus").value=t.status;$("taskAgent").value=t.employee_id||"";document.querySelector('[data-tab="tasks"]').click()}
+
+function resetTask(){
+ $("taskForm").reset();
+ $("taskId").value="";
+}
+function editTask(id){
+ let t=tasks.find(x=>x.id===id);
+ if(!t)return;
+ $("taskId").value=t.id;
+ $("taskTitle").value=t.title;
+ $("taskDesc").value=t.description||"";
+ $("taskPriority").value=t.priority||"Normal";
+ $("taskStatus").value=t.status;
+ $("taskAgent").value=t.employee_id||"";
+ document.querySelector('[data-tab="tasks"]').click();
+}
 $("taskForm").onsubmit=async e=>{
  e.preventDefault();
  const id=$("taskId").value;
  const employeeId=$("taskAgent").value;
- const data={title:$("taskTitle").value.trim(),description:$("taskDesc").value.trim(),employee_id:employeeId?Number(employeeId):null,status:$("taskStatus").value,priority:$("taskPriority").value};
- try{if(id)await check(await db.from("tasks").update(data).eq("id",id));else await check(await db.from("tasks").insert(data));resetTask();await load()}catch(e){msg(e)}
+ const data={
+  title:$("taskTitle").value.trim(),
+  description:$("taskDesc").value.trim(),
+  employee_id:employeeId?Number(employeeId):null,
+  status:$("taskStatus").value,
+  priority:$("taskPriority").value
+ };
+ try{
+  if(id)await check(await db.from("tasks").update(data).eq("id",id));
+  else await check(await db.from("tasks").insert(data));
+  resetTask();
+  await load();
+ }catch(e){msg(e)}
 };
-async function deleteTask(id){if(!confirm("Delete this task?"))return;try{await check(await db.from("tasks").delete().eq("id",id));await load()}catch(e){msg(e)}}
-async function requestApproval(id){try{await check(await db.from("tasks").update({approval:"Pending"}).eq("id",id));await load()}catch(e){msg(e)}}
-async function decision(id,value){try{await check(await db.from("tasks").update({approval:value}).eq("id",id));await load()}catch(e){msg(e)}}
-function backup(){let data={employees,tasks,created:new Date().toISOString()};let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="dka-workforce-backup.json";a.click();URL.revokeObjectURL(a.href)}
+
+async function deleteTask(id){
+ if(!confirm("Delete this task?"))return;
+ try{
+  await check(await db.from("tasks").delete().eq("id",id));
+  await load();
+ }catch(e){msg(e)}
+}
+async function requestApproval(id){
+ try{
+  await check(await db.from("tasks").update({approval:"Pending"}).eq("id",id));
+  await load();
+ }catch(e){msg(e)}
+}
+async function decision(id,value){
+ try{
+  await check(await db.from("tasks").update({approval:value}).eq("id",id));
+  await load();
+ }catch(e){msg(e)}
+}
+
+function backup(){
+ let data={employees,tasks,created:new Date().toISOString()};
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+ a.download="dka-workforce-backup.json";
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
 async function restoreBackup(){
- let f=$("restoreFile").files[0];if(!f)return alert("Select a backup file first.");
+ let f=$("restoreFile").files[0];
+ if(!f)return alert("Select a backup file first.");
  try{
   let d=JSON.parse(await f.text());
   if(!Array.isArray(d.employees)||!Array.isArray(d.tasks))throw Error("Invalid backup file");
-  for(let e of d.employees)await check(await db.from("employees").upsert({id:e.id,name:e.name,role:e.role,status:e.status}));
-  for(let t of d.tasks)await check(await db.from("tasks").upsert({id:t.id,title:t.title,description:t.description,employee_id:t.employee_id,status:t.status,priority:t.priority,approval:t.approval}));
-  await load();alert("Backup restored");
+  for(let e of d.employees){
+   await check(await db.from("employees").upsert({
+    id:e.id,name:e.name,role:e.role,status:e.status
+   }));
+  }
+  for(let t of d.tasks){
+   await check(await db.from("tasks").upsert({
+    id:t.id,title:t.title,description:t.description,
+    employee_id:t.employee_id,status:t.status,
+    priority:t.priority,approval:t.approval
+   }));
+  }
+  await load();
+  alert("Backup restored");
  }catch(e){msg(e)}
 }
-load();
+
+startApp();
 </script>
 </body>
 </html>
+
