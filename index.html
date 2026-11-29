@@ -103,19 +103,52 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 <div class="notice" id="connection">Connecting to database...</div>
 </section>
 
+
 <section id="agents" class="panel">
 <h2>Digital Employees</h2>
+
 <div class="card">
 <form id="employeeForm">
 <input type="hidden" id="employeeId">
-<label>Employee name</label><input id="employeeName" required>
-<label>Role</label><input id="employeeRole" required>
-<label>Status</label><select id="employeeStatus"><option>Active</option><option>Inactive</option></select>
+
+<label>Employee name</label>
+<input id="employeeName" required>
+
+<label>Role</label>
+<input id="employeeRole" required>
+
+<label>Status</label>
+<select id="employeeStatus">
+<option>Active</option>
+<option>Inactive</option>
+</select>
+
 <button class="primary">Save Employee</button>
 <button type="button" class="secondary" onclick="resetEmployee()">Clear</button>
 </form>
 </div>
-<div class="card"><div id="employeeList"></div></div>
+
+<div class="card">
+<h3>Create Employee Login</h3>
+
+<label>Select Employee</label>
+<select id="employeeLoginAgent" required>
+<option value="">Select employee</option>
+</select>
+
+<label>Set Password (minimum 8 characters)</label>
+<input id="employeeLoginPassword" type="password" minlength="8" required>
+
+<button type="button" class="primary" onclick="createEmployeeLogin()">
+Create Employee Login
+</button>
+
+<div id="employeeLoginMessage" class="notice"></div>
+</div>
+
+<div class="card">
+<div id="employeeList"></div>
+</div>
 </section>
 
 <section id="tasks" class="panel">
@@ -286,6 +319,7 @@ $("overviewAgents").innerHTML=cards||'<div class="empty">No employees</div>';
 $("employeeList").innerHTML=employees.map(e=>`<div class="task"><div class="info"><b>${esc(e.name)}</b><small>${esc(e.role)} · ${esc(e.status)}</small></div><div class="actions"><button class="secondary" onclick="editEmployee(${e.id})">Edit</button><button class="secondary" onclick="deleteEmployee(${e.id})">Delete</button></div></div>`).join("")||'<div class="empty">No employees found</div>';
 
 $("taskAgent").innerHTML=employees.filter(e=>e.status==="Active").map(e=>`<option value="${e.id}">${esc(e.name)} (${esc(e.role)})</option>`).join("");
+$("employeeLoginAgent").innerHTML='<option value="">Select employee</option>'+employees.filter(e=>e.status==="Active").map(e=>`<option value="${e.id}">${esc(e.name)} (${esc(e.role)})</option>`).join("");  
 $("taskList").innerHTML=tasks.map(taskRow).join("")||'<div class="empty">No tasks yet</div>';
 
 const pending=tasks.filter(t=>t.approval==="Pending");
